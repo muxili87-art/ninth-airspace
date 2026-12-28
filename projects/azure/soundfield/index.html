@@ -1,0 +1,236 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第九空域 · 风云海峡 3.4 · 交叉火力</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07131b;color:#e5f6f7;font:14px system-ui;user-select:none}main{height:100dvh;display:flex;flex-direction:column}header,footer,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer{padding:9px 1.6vw;border-block:1px solid #27404b;background:#0a1922}b{letter-spacing:2px}em,small{font:12px monospace;letter-spacing:1px;color:#8bb1c1}span{flex:1}button{font:inherit;font-size:13px;color:#bfd6e2;padding:7px 10px;border:1px solid #2d4552;background:#112733;border-radius:4px;cursor:pointer;white-space:nowrap}button:hover,button.active{background:#24504c;color:#bffcec;border-color:#548b80}button:active{transform:translateY(1px)}#start,#close{background:#99efcc;color:#0a2822;font-weight:bold;min-width:96px}#quality{color:#99efcc;font:13px monospace}#score{display:flex;gap:16px;align-items:center;font:bold 17px monospace}#blue{color:#79e3e4}#red{color:#ff9581}#time{border-inline:1px solid #36535e;padding:0 14px}section{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:crosshair}canvas{position:absolute;inset:0;width:100%;height:100%}#hud{pointer-events:none}#world.thermal{filter:grayscale(1) contrast(1.35) brightness(.63)}
+#hint{position:absolute;bottom:11%;left:50%;transform:translateX(-50%);background:#061722e8;border:1px solid #78959777;border-radius:6px;text-align:center;padding:14px 23px;line-height:1.8;max-width:94%;width:max-content;pointer-events:none}strong{color:#9ef4ce;letter-spacing:1px}#loading,#help{position:absolute;inset:0;background:#031018c7;display:grid;place-items:center;z-index:2}article{width:min(525px,94%);max-height:94%;overflow:auto;padding:24px 29px;background:#0c202b;border:1px solid #405f6e;border-radius:8px;line-height:1.75}article button{float:right}h2{margin-top:0}#loading{background:#06131c}aside{font-size:12px;color:#abc4cf}[hidden]{display:none!important}@media(max-width:1160px){aside,em{display:none}}@media(max-width:850px){header,footer{padding:5px;gap:4px}button{font-size:12px;padding:6px}b,#cam,#detail,#sun{display:none}#score{font-size:13px;gap:5px}#hint{font-size:12px;bottom:16%;padding:8px}#time{padding:0 5px}}
+button[aria-pressed=true]{color:#98ffda;background:#143e3b;border-color:#63cfaa}#tune{color:#9ce9ce}
+#tuner{position:absolute;inset:0;z-index:4;background:#03121e66;display:flex;justify-content:flex-end;cursor:default}
+#tuner article{width:min(368px,100%);max-height:100%;border-radius:0;background:#091a24f7;padding:22px}
+#tuner h2{font-size:17px;margin:0 0 15px}#tuner button{float:none}#tuner nav button{flex:1}
+#desc{color:#bfdae2;font-size:13px;min-height:46px}
+#fields label{display:block;border-top:1px solid #26404b;padding:10px 0}output{float:right;color:#9ef4ce;font:bold 16px monospace}input{display:block;width:100%;accent-color:#83edc1;cursor:pointer}#done{background:#96efcb;color:#08212c;font-weight:600;float:right!important}#saved{display:block;margin:8px 0 15px}
+@media(max-width:1080px){footer #detail,header #sound{display:none}footer nav{gap:3px}}
+#hint strong{font-size:19px;letter-spacing:3px}#hint{bottom:6%;background:linear-gradient(110deg,#081a24f2,#0d2933df);border-top:2px solid #8dfbce;padding:13px 28px}#thermal.active{background:#cffaf5;color:#0a2531}#red{color:#ffda89}
+@media(max-width:1030px){footer #detail,#restart,header #sound{display:none}}
+@media(max-width:800px){footer button{font-size:11px;padding:5px}#hint strong{font-size:14px}}
+.badge{border-top:1px solid #244456;margin-top:10px;padding-top:7px;font-size:12px;color:#a9c8d1}.badge b{color:#aaf7d6}#log{margin-top:28px;clear:both}#tuner article{width:min(390px,100%)}
+#briefing{position:absolute;inset:0;z-index:3;overflow:auto;background:linear-gradient(90deg,#04131cf7 0%,#071824ec 24%,#071824a6 38%,transparent 64%),linear-gradient(0deg,#05121deb,transparent 27%);font-size:14px}
+#command{width:clamp(370px,37vw,560px);padding:clamp(24px,6vh,84px) 0 36px 4vw}
+#command h1{font-size:clamp(35px,4.5vw,68px);margin:8px 0;letter-spacing:.1em;font-weight:800}
+.eyebrow,#sector,#total,#support{font:600 12px monospace;color:#9bedd5;letter-spacing:2px}
+#total{color:#d3e2e7;letter-spacing:1px}
+#opList,.launch,#livery{display:flex;align-items:center;gap:8px}
+#opList{margin:clamp(16px,4vh,48px) 0}
+#opList button{flex:1;height:68px;text-align:left;padding:8px 12px;background:#061a27b8;font-size:17px;border-radius:2px}
+#opList button[aria-pressed=true]{background:#183f42e6;border-color:#89f9d0;box-shadow:inset 0 -2px #89f9d0}
+#opList small{margin-right:8px}
+#briefing i{color:#ffd08a;font:12px monospace;letter-spacing:3px}
+#opList i{display:block;margin-top:6px}
+#opName{margin:8px 0;font-size:25px;letter-spacing:2px}
+#command p{line-height:1.7;margin:9px 0 16px;color:#d8e5ea}
+#command #reward{color:#b8cbd5;font-size:13px}
+#tasks div{padding:9px 0;border-top:1px solid #aecad339}
+#tasks i{margin-right:8px}
+#tasks small{float:right;color:#b8cbd5}
+#duel{color:#ffe5a3;border-color:#efb96188;padding:11px;background:#35271ace}.launch{flex-wrap:wrap}#depart{background:#a2f4d5;color:#051c24;min-width:160px;font:bold 16px system-ui;padding:12px 21px}
+#briefing button:disabled{cursor:default;opacity:.63}
+.launch{margin-top:18px;gap:16px}
+#hangar{position:absolute;right:4vw;bottom:6vh;text-align:right}
+#livery{margin-top:12px}
+#livery button{padding:9px 12px;border-radius:2px}
+#livery button:before{content:'';display:inline-block;width:8px;height:12px;transform:skew(-22deg);background:#8894a3;margin-right:7px;vertical-align:middle}
+#livery button:nth-child(2):before{background:#ffa834}
+#livery button:nth-child(3):before{background:#80dffc}
+#livery button:nth-child(4):before{background:#e74c39}
+#briefing:not([hidden])~header,#briefing:not([hidden])~footer{display:none}
+@media(max-width:975px),(max-height:690px){#command{padding-top:22px}#opList{margin:13px 0}#hangar{bottom:18px}#livery{display:grid;grid-template-columns:1fr 1fr}#command h1{font-size:34px}#tasks div{padding:6px 0}#opList button{height:57px;padding:5px 8px}}
+@media(max-width:680px){#briefing{background:#061620c9}#command{width:94%;padding-bottom:10px}#hangar{position:static;text-align:left;padding:18px 5%}#hint{white-space:normal}}
+#intel{position:absolute;right:4vw;top:6vh;text-align:right;max-width:49vw}
+#intel button{margin-left:5px;border-radius:2px;padding:8px 12px;background:#081c28cb}
+#intel button[aria-pressed=true]{background:#143638;border-color:#93f7d5;color:#93f7d5}
+#intel p{font-size:13px;color:#f3fafc;text-shadow:0 1px 5px #032433,0 0 8px #032433}
+#intel .eyebrow{margin-bottom:12px;text-shadow:0 1px 4px #041220}
+@media(max-width:820px){#intel{display:none}}
+@media(max-height:590px){#intel{top:12px}#intel .eyebrow{display:none}}
+#status,#fleetList{display:flex;align-items:center;gap:7px}
+#grade,#master{font:600 12px monospace;color:#8cf3d5}
+#assigned,#assign{background:#a2f4d5;color:#051c24;font-weight:700;border-radius:2px;padding:9px 13px}
+#xpTrack,#attributes i{display:block;height:3px;background:#96ecdf2b;margin:9px 0 15px}
+#xpFill,#attributes em{background:#94ecd9;display:block;height:100%}
+#fleetList{display:grid;grid-template-columns:repeat(6,1fr)}#fleetList button{grid-column:span 2}#fleetList button:nth-last-child(-n+2){grid-column:span 3;border-color:#ae864a}#fleetList button{flex:1;text-align:left;line-height:1.6;border-radius:2px;padding:9px 10px;font-weight:700}
+#fleetList small{display:block;color:#ffc887;font-size:11px}
+#modelName{font-size:20px;margin:18px 0 0}
+#attributes{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;font-size:12px;margin-top:14px;color:#b0c2cc}
+#attributes strong{float:right;color:#fff}
+#master{margin-top:12px}
+#command .note{color:#a3b8c5;font-size:12px}
+#command{padding-top:clamp(18px,4vh,48px)}
+#command h1{font-size:clamp(30px,4.1vw,63px)}
+#opList{margin:clamp(10px,2vh,26px) 0}
+@media(max-height:760px){#command h1{font-size:32px}#command p{margin:6px 0 10px}#tasks div{padding:5px 0}#opList button{height:55px}#command{padding-top:14px}}
+#conditions{display:flex;gap:5px;margin-bottom:16px}
+#conditions button{flex:1;border-radius:2px;padding:7px 3px}
+#command #contract{font-size:13px;color:#ffda89;line-height:1.6}
+#best{white-space:nowrap}
+@media(max-height:740px){#conditions{margin-bottom:8px}#opList{margin:6px 0}#command h1{font-size:29px}#opName{font-size:21px}.launch{margin-top:8px}#command p{line-height:1.45}#xpTrack{margin:6px 0}}
+#perf{position:absolute;right:2%;top:18%;font:12px/1.75 monospace;color:#c3faff;white-space:pre-line;background:#031621db;padding:6px 10px;border-left:2px solid #97ffe1;pointer-events:none}
+#exercises{display:flex;gap:8px}#rivals,#drill{flex:1;display:block;border-color:#76c8e680;background:#082438ad;text-align:left;margin-top:12px;letter-spacing:1px;padding:12px 15px}
+#rivals b,#drill b{float:right;color:#8bd9ff}
+#roster{margin:20px 0}
+#roster div{display:grid;grid-template-columns:54px repeat(3,1fr);align-items:center;gap:6px;margin-bottom:8px}
+#roster button{padding:10px 2px;background:#081e2bc9;border-radius:2px}
+#roster small{display:block;margin-top:5px;color:#9db8c6}
+#roster button[aria-pressed=true],#fight{border-color:#99f3d0;background:#163e40;color:#c8ffeb}
+#fight{min-width:140px;padding:12px}
+#season,#tip{color:#9ef5d7}#ladder h2{margin-bottom:8px}
+#ladder .rules{color:#ffdc99}
+#zoneLaunch{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:10px;padding:11px 14px;background:linear-gradient(110deg,#09404be8,#102631ee);border-color:#559eac;color:#baffed}
+#zoneLaunch small{font-size:11px;color:#bdced5}
+@media(max-height:740px){#zoneLaunch{padding:7px 12px;margin-top:7px}}
+#duty{margin-top:13px;font:600 12px monospace;color:#ffda90}
+#livery button[data-paint="5"]:before{background:#ffbf56}
+#livery button[data-paint="4"]:before{background:#72efae}
+@media(max-width:1180px){#livery{display:grid;grid-template-columns:repeat(2,1fr)}}
+@media(max-width:920px){#cycle{display:none}}
+#briefing.cinema{overflow:hidden;background:linear-gradient(90deg,#020d18ed,#06182994 30%,transparent 61%),linear-gradient(0deg,#03121fd9,transparent 36%,transparent 80%,#04101d93)}
+#briefing.cinema>:not(#front),#briefing:not(.cinema) #front{display:none}
+#front{height:100%;padding:5vh 5vw;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;color:#f0fafc}
+#frontTop,#frontFoot{width:100%;display:flex;align-items:center;justify-content:space-between;font:600 12px monospace;letter-spacing:.14em}
+#front button{border-radius:3px;font-weight:600}
+#frontTop button,#frontFoot button{background:#03121f7a;color:#d6ebe8}
+#frontTop i{display:inline-block;width:7px;height:7px;background:#92ffce;margin-right:12px;box-shadow:0 0 10px #45ffc4}
+#front h1{font-size:clamp(54px,7.2vw,128px);line-height:1.1;letter-spacing:.04em;font-weight:900;margin:12px 0;transform:skew(-7deg)}
+#front .sub{letter-spacing:.44em;font:italic 800 clamp(14px,1.55vw,32px) system-ui;letter-spacing:.37em;color:#a2f6dd}
+#front p{letter-spacing:.05em;color:#d3e5f0;line-height:1.7;margin:3.4vh 0}
+#front #scramble{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;font-size:18px;width:100%;color:#041d23;background:#97fbd5;border:0;border-left:4px solid white;letter-spacing:.12em}
+#front #scramble:hover{background:white;box-shadow:0 0 36px #60ffdb44}
+#scramble kbd{font-size:12px;font-weight:bold;letter-spacing:1px}
+#frontNav{display:flex;gap:8px;margin-top:10px}
+#frontNav button{flex:1;padding:12px;background:#041623b8}
+#frontNav button:hover{color:white;background:#185054}
+#frontFoot{align-items:flex-end;color:#c5e0eb}#frontFoot b{color:#ffde9d}
+#frontFoot small{display:block;color:#abd4cc;margin-bottom:6px}
+#reelStage{border-left:2px solid #a9efdf;padding:4px 11px;font:13px monospace}
+#rankList{padding:10px 0;font:13px monospace;color:#b8dce3}
+#rankList div{margin-top:4px}
+#frontMain{min-width:min(345px,86vw)}
+#frontTop div{display:flex;gap:8px}
+#routeBar{display:flex;gap:8px;margin-bottom:14px}#routeBar button{padding:9px 13px}#routeBar #returnRun{background:#93fbd6;color:#012522}
+@media(max-width:760px),(max-height:600px){#front{padding:3vh 4vw}#front p{font-size:12px;margin:10px 0}#front h1{font-size:42px}#front .sub{font-size:11px}#frontTop,#frontFoot{font-size:10px}#frontNav button,#front #scramble{padding:9px}#rankList{max-height:14vh;overflow:auto}}
+@media(max-width:760px){#frontTop>strong,#reelStage{display:none}#frontMain{margin-top:auto;margin-bottom:3vh}#frontTop{justify-content:flex-end}}
+#tuner article{overflow:auto;width:min(485px,100%)}#bindList{display:grid;grid-template-columns:1fr 1fr;gap:4px}#bindList button{text-align:left;background:#142c37;padding:7px 10px;border:1px solid #35535d}#bindList kbd{float:right;color:#99ffda}#bindList button[aria-pressed=true],#exchange{background:#86501e;color:white}#bindHead{position:sticky;top:-22px;background:#0d202c;z-index:2;padding:10px 0}#bindNote{font-size:12px;color:#ffc870}#resetKeys{margin:8px 0}#tuner h2{display:flex;justify-content:space-between}
+#fine,#sightGuide{margin:10px 0 16px;padding:13px 16px;border:1px solid #32505b;background:#102834;border-radius:5px}
+#fine input,#sightGuide input{display:block;width:100%;margin:10px 0;accent-color:#92f5ce;cursor:pointer}
+#fine output,#sightGuide output{float:right;color:#99efcc}
+#fine div,#fine small{font:12px/1.6 system-ui;color:#afc5cf}
+#tactics{color:#a4ffda;border-color:#508b80;background:#12382f}
+#tactical{position:absolute;inset:0;background:linear-gradient(90deg,#021018b5,#06132255);display:flex;justify-content:center;align-items:center;z-index:6;cursor:default}
+#commandDeck{background:#081923f7;border:1px solid #548883;border-radius:10px;padding:24px 28px;width:min(680px,94vw);max-height:94%;overflow:auto;box-shadow:0 16px 65px #020d17a6}
+#commandDeck h2{font-size:26px;margin:4px 0 16px}
+#deckTop,#deckFoot{display:flex;gap:14px;align-items:center}
+#deckTop small{color:#93d9cc}
+#dispatchGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#dispatchGrid button{text-align:left;white-space:normal;padding:15px;line-height:1.6;min-height:122px}
+#commandDeck kbd{float:right;background:#193c47;color:#b5fbe4;padding:2px 9px;border-radius:4px;border:1px solid #467477}
+#commandDeck strong{font-size:16px}
+#commandDeck button:disabled{cursor:default;background:#101f2a;border-color:#2c404b}
+#commandDeck button:disabled strong{color:#ebc992}
+#commandDeck button div,#deckHelp,#aimSteps{font:13px/1.7 system-ui;color:#c4d5db}
+#commandDeck button div,#aimSteps{margin-top:9px}
+#sightGuide{margin-top:12px}
+#sightGuide label{display:block;margin-top:12px}
+#deckFoot{justify-content:space-between}#endNow{border-color:#ac7351;color:#ffcb9a}
+@media(max-width:1340px){footer aside{display:none}}
+@media(max-width:600px){#dispatchGrid{grid-template-columns:1fr}#commandDeck{padding:14px}#deckTop small:nth-of-type(2){display:none}}
+#commandDeck{width:min(780px,94vw)}
+#dispatchGrid{grid-template-columns: minmax(205px, .85fr) 1.65fr}
+#scopePanel{grid-row:span 2;border:1px solid #294850;border-radius:4px;background:#05161d;padding:0 12px 10px}
+#scope{position:static;display:block;width:165px;height:auto;margin:auto}
+#bearing{white-space:pre-line;font:12px/1.65 system-ui;color:#b7dae2}
+#dispatchGrid button{background:linear-gradient(110deg,#102e39,#0d2530)}
+#dispatchGrid button:hover:enabled{border-color:#7fe4c5;background:#164040}
+#dispatchGrid button:disabled{opacity:.77}
+#deckTop{position:sticky;top:-24px;background:#081923;z-index:1;padding:4px 0}
+@media(max-width:600px){#dispatchGrid{grid-template-columns:1fr}#scopePanel{display:flex;align-items:center;gap:8px}#scope{width:120px}#deckTop{top:-14px}}
+#comms{position:absolute;top:25%;left:2%;color:#a3ffdc;pointer-events:none;line-height:1.6;border-left:2px solid currentColor;padding:5px 14px 6px 10px;background:linear-gradient(90deg,#021619ed,#02161998);font:600 13px/1.65 monospace;text-shadow:0 1px 3px #000}
+#comms b{font:700 10px monospace;letter-spacing:1px;white-space:pre}
+#comms b:before{content:"▂▅▇▃ ";color:currentColor}#comms span{display:block;color:white}#comms.urgent{color:#ffab81;background:#330f0acc}
+#radioVolume{width:36%;vertical-align:middle;accent-color:#95ffda}#tuner .volume{display:flex;align-items:center;gap:10px;color:#aff4da;font-size:13px;margin:14px 0}
+@media(max-height:570px),(max-width:670px){#comms{top:auto;bottom:18%;font-size:11px}#comms b{display:none}}
+#frontTop #frontSound{color:#b3ffe0;border:1px solid #91efcb99;background:#061d22dd}</style>
+<main><div id="briefing" hidden>
+<div id="front">
+<div id="frontTop"><strong><i></i>远潮舰队　 /　 09 FLEET</strong><div><button id="reelToggle">暂停演出</button><button id="frontSound">▶ 有声重播  ·  M</button></div></div>
+<div id="frontMain">
+<div class="sub">NINTH AIRSPACE</div>
+<h1>第九空域</h1>
+<p>风云海峡　 /　 无尽前线<br>按住右键专注瞄准，轻点发射导弹。<br>Alt 战术引导　 /　G 调整瞄准辅助<br><span id="pilotTip"></span></p>
+<button id="scramble">无尽出击 <kbd>ENTER ↗</kbd></button>
+<div id="frontNav"><button id="campaigns">作战中心</button><button id="garageLink">机库 H</button><button id="ranks">挑战榜</button></div>
+<div id="duty"></div>
+<div id="rankList" hidden></div>
+</div>
+<div id="frontFoot"><div><small id="localNote">本机挑战记录</small>最高分　<b id="topRun">0</b>　　 上次　<b id="lastRun">—</b></div><div id="reelStage">低空接近</div></div>
+</div>
+<div id="command"><div id="routeBar"><button id="homePage">← 主界面</button><button id="returnRun">无尽出击　8 ↗</button></div>
+<div class="eyebrow">第九空域　 /　第一章</div>
+<h1 id="chapter">风云海峡</h1>
+<div id="status"><span id="grade"></span><button id="assigned"></button></div>
+<div id="xpTrack"><div id="xpFill"></div></div>
+<div id="garage" hidden>
+<div id="fleetList"></div>
+<h2 id="modelName"></h2>
+<p id="spec"></p>
+<div id="attributes"></div>
+<div class="eyebrow" id="master"></div>
+<p id="objectives"></p>
+<div class="launch"><button id="assign"></button><button id="cancel">取消 Esc</button></div>
+<p class="note">胜利 +80 功勋，每击落 +4。咬尾、反杀、救援、拦截各 +10。击落与技巧每局各限 60 分，完成整局后结算。</p>
+</div>
+<div id="ladder" hidden>
+<p id="season"></p><div id="roster"></div>
+<h2 id="duelist"></h2><p id="read"></p><div id="tip"></div>
+<p class="rules">60 秒内击落对手，一次阵亡即败。每场首胜 +40 功勋。方向键选场，采用标准天气。</p>
+<div class="launch"><button id="fight"></button><button id="leave">返回 Esc</button></div>
+</div>
+<div id="mission">
+<div id="total"></div><button id="zoneLaunch"><b>航母争夺　5 v 5　[7]</b><small id="zoneRecord"></small></button>
+<div id="opList"></div>
+<div id="conditions" title="按 V 切换战况"></div><div id="sector"></div>
+<h2 id="opName"></h2>
+<p id="story"></p>
+<div id="tasks"></div>
+<p id="contract"></p><p id="reward"></p>
+<div id="support"></div>
+<div class="launch"><button id="depart"></button><button id="duel">追击与反杀 · 90 秒 [4]</button><small id="best"></small></div><div id="exercises"><button id="rivals">海峡王牌 <b>[5] ↗</b></button><button id="drill">护航演练 <b>[6] ↗</b></button></div>
+</div>
+</div><div id="intel"><div class="eyebrow">机型识别　 /　 01 — 05</div><div id="types"></div><p id="trait"></p></div>
+<div id="hangar"><div class="eyebrow">A–17　 /　夜潮　 ·　机翼涂装</div><div id="livery"></div></div>
+</div>
+<header><b>第九空域</b><em>01　/　风云海峡　·　2.9</em><span></span>
+<div id="score"><label id="blue"></label><label id="time"></label><label id="red"></label></div><span></span>
+<button id="pilot" title="切换驾驶方式">键盘驾驶 O</button><button id="lock">锁鼠标 L</button><button id="sound" title="切换音效 M">音效 开</button><button id="sun"></button><button id="quality"></button><button id="full">全屏</button><button id="manual">手册 ?</button></header>
+<section><canvas id="world"></canvas><canvas id="hud"></canvas><div id="comms" hidden><b></b><span></span></div><div id="perf" hidden>采样中…</div><div id="hint"></div>
+<div id="help" hidden><article><button id="close">返回</button><h2>第九空域　 /　 飞行手册</h2><p><strong>无尽前线</strong><br>无需倒计时。每轮一方控制满 60 秒会无缝增援，保留当前飞行和累计分。阵亡后自动换机。击落、反杀、击毁雷达和手动驻守得分，实际参战并赢下一轮再加 500 分。按 P 暂停，点击返航结算结束本次挑战。最高分和最近成绩保存在本机。</p>
+<p><strong>突破海峡</strong><br>先夺取空域，再向北护航，最后突袭指挥舰。击落间隔不超过 5 秒可叠加连击。阵亡后换机继续，计时不停。</p>
+<p><strong>火控与追击</strong><br>切角框指示目标，左侧竖条显示耐久，下方八段为导弹锁定，金色锁定后短按右键发射。长按右键或 4 专注，松开不发射。Alt 查看战术指挥。G 可调整或关闭瞄准辅助。Tab 盯敌，青圈是机炮提前量。<br>从后方把敌机保持在准星附近约一秒，金环亮起可增伤。用机头绿准星追青色提前量圈，变金时点射。敌机可能减速诱你冲过头，精锐会用干扰弹。被咬尾时按 Z 减速，等追兵冲到前方，7 秒内击落可获反杀奖励。</p>
+<p><strong>驾驶</strong><br>按 O 轮换布局。键盘 Ⅰ 用 W 加速、S 减速、E 抬头、Q 俯冲。键盘 Ⅱ 用 W 抬头、S 俯冲、X 加速、Z 减速。松手保持角度，F 回平。A / D 左右压翼，Shift 加力。左键或 H 机炮，右键或 J 导弹，3 标记任务机，C 热诱弹。第三种为鼠标驾驶，鼠标引导机头，此时 W/S 调速，L 锁定鼠标，受限时启用边缘转向。按 1 呼叫僚机，有追兵时优先掩护，否则夹击标记或前方战斗机。再按 1 召回。压制后 6 秒内亲自击落可获 240 分额外奖励。按住 U 看僚机，护航时看友舰。对决没有僚机。G 自定义键位与手感，P 暂停，N 重开。</p>
+<p><strong>战损观察</strong><br>击落后按住 Y 跟随残骸，松开返回。战斗仍在继续，导弹来袭时自动返回。<br><strong>画质</strong><br>点击顶部帧率切换自动、流畅和精细。按 I 开关性能显示，可查看各层分辨率与最近 30 帧的帧时。P95 越低，长帧通常越少。</p><p><strong>战况</strong><br>战役页按 V 改变战况。低云会遮挡双方视野，进入浓云连续 0.35 秒可甩掉 200 米外的追踪弹。侧风沿东西方向作用。N 重试保持来向，结算后回到战役再飞才会换边。额外功勋只在该挑战首次获胜并达标时发放。</p><p><strong>识别</strong><br>无尾三角翼是无人机，宽翼四发轰炸机威胁舰队。前翼截击机会横切航线，红色王牌会从高处俯冲。高空远景编队没有目标框，不参与锁定。</p><p><strong>救援</strong><br>金色菱形标出正在攻击友军的截击机。击落它，幸存的友军会转入掩护。护航舰会削弱来袭轰炸机，仍需你完成拦截。</p><p><strong>交战</strong><br>左键短点射，长射会散布，过热需松开。右键或 J 最多同时攻击三架敌机，冷却后再次点击齐射。Tab 盯住当前敌机，有追兵时优先盯追兵。再按 Tab 解除，R 换目标。跟随金色方向提示手动转向，S 减速诱敌冲过头。空格向压翼方向急闪，C 释放干扰弹。</p>
+<p><strong>航母争夺 · 单机</strong><br>按 2 标记左前方雷达，转向锁定后右键发射，也可用机炮摧毁。雷达存活时，敌舰会在中立或敌占区引导导弹。降至 90 米以下或借山体打断瞄准。已离架的导弹按 C 干扰。摧毁雷达并获胜 3 次解锁破网先锋涂装。<br>航母周围 800 米、海拔 600 米以内，人数占优可夺取。控制期间有己方战机在场，每秒得 1 分。先得 60 分或 120 秒结束时领先获胜。离区后按住 B 返航并绕舰巡逻，巡逻不计入夺点人数。松开、转向或加力接管，重按 B 恢复巡逻。摧毁雷达、参与夺取或击落后才计个人胜场和功勋。每十次实际复飞分配八次座机、一次强化机、一次预备机，跨局保留。首飞固定使用你的座机。机库按 4 或 5 可单独试飞调拨机。</p><p><strong>任务</strong><br>护航时尽量沿北向航线保持约 440 km/h，按住 B 可恢复航向和巡航推力，金色倒计时结束前优先拦截。敌机投弹后，松开 B，接近友舰至 390 米内，降到 115 米以下，在命中前至少 1 秒按 C 诱偏一枚。每艘舰可承受一次命中。按住 U 观察舰艇，飞行仍在继续，松开返回。突袭时在防空区按住 B 掠海避开火力。优先拦截轰炸机。相位充能完成后按 T 开启相位视界，自动贯穿前方多个目标。最后 15 秒指挥舰护盾消失，集中攻击。</p></article></div>
+<div id="loading">编队集结中…</div></section>
+<footer><button id="start"></button><button id="tactics">战术 Alt</button><button id="map">战役</button><button id="tune">键位 G</button><button id="restart">重开 N</button><button id="detail">近看 V</button><span></span><aside>W S 变速　A D 转向　Tab 盯敌</aside><span></span><button id="strike" hidden>对地 2</button><button id="commandWing">夹击 1</button><button id="cycle">换敌 R</button><button id="missile">齐射 右键</button><button id="flare">干扰 C</button><button id="dodge">急闪 空格</button><button id="skim">掠海 B</button><button id="thermal">相位 T</button></footer>
+<div id="tactical" role="dialog" aria-modal="true" aria-labelledby="tTitle" hidden>
+<div id="commandDeck">
+<div id="deckTop"><small>09　 /　FLIGHT OPS</small><span></span><small>战况冻结</small><button id="backPilot">继续飞行　Esc</button></div>
+<h2 id="tTitle">战术指挥</h2>
+<div id="dispatchGrid"><div id="scopePanel"><canvas id="scope" width="400" height="376"></canvas><div id="bearing"></div></div>
+<button id="supportNow"><kbd id="supportKey"></kbd><strong id="supportTitle"></strong><div id="supportText"></div></button>
+<button id="homeNow"><kbd id="homeKey"></kbd><strong id="homeTitle"></strong><div id="homeText"></div></button>
+</div>
+<div id="sightGuide"><strong>咬尾与点射</strong><div id="aimSteps"></div>
+<label for="deckAssist">瞄准辅助 <output id="deckValue"></output></label><input id="deckAssist" type="range" min="0" max="100" step="5"></div>
+<div id="deckFoot"><div id="deckHelp"></div><button id="endNow">返航结算</button></div>
+</div></div><div id="tuner" hidden><article><h2>战斗驾驶　 /　已暂停<button id="resumePilot">返回 G</button></h2><label class="volume">无线电 · EN<input id="radioVolume" type="range" min="0" max="100" value="85"><output>85%</output></label><p id="desc">鼠标引导机头，转向时镜头提前跟随。主动向青圈移动鼠标时微调，开火不接管方向。F 回平。</p><div id="fine"><label for="assist">瞄准辅助 <output id="assistValue"></output></label>
+<input type="range" id="assist" min="0" max="100" step="5" value="25">
+<div>0 关闭　　25 轻微　　100 强</div>
+<small>靠近青圈时降低灵敏度。标记后主动修正俯仰，松手时有限补偿。专注变焦始终可用。</small></div><div id="bindHead"><button id="changeLayout">切换布局 O</button> <span id="bindNote"></span><button id="exchange" hidden>交换按键</button></div><div id="bindList"></div><button id="resetKeys">恢复本套默认键位</button><div id="fields"></div><small id="saved">在本机保存</small><button id="restore">重置灵敏度</button><button id="done">返回　G</button><div id="log"></div></article></div></main>
+<script src="assets.js"></script><script src="flight.js"></script></html>

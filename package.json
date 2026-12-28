@@ -1,0 +1,15 @@
+{
+  "name": "ninth-airspace",
+  "version": "3.4.0",
+  "private": true,
+  "scripts": {
+    "build": "cd source/azure/soundfield && node build.cjs",
+    "test": "cd source/azure/soundfield && node --test --test-concurrency=2",
+    "test:audio": "cd source/azure/soundfield && node stereo.browser.cjs && node field.browser.cjs && node echo.browser.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.0",
+    "playwright": "1.55.1",
+    "three": "0.174.0"
+  }
+}

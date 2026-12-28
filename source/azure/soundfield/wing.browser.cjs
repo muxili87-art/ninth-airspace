@@ -1,0 +1,21 @@
+const {chromium}=require('playwright')
+;(async()=>{
+const b=await chromium.launch({channel:'chrome',args:['--use-angle=metal','--enable-gpu']})
+try{
+const p=await b.newPage({viewport:{width:1280,height:720}})
+const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+p.on('console',m=>{if(['error','warning'].includes(m.type()))console.log(m.text().slice(-500))})
+await p.goto('file://'+require('path').resolve(process.argv[2]||'../../../projects/azure/soundfield')+'/index.html#test')
+await p.waitForSelector('#loading',{state:'hidden',timeout:18000})
+const key=k=>p.keyboard.press(k)
+const shot=n=>p.screenshot({path:require('path').join(require('os').tmpdir(),'board22'+n+'.jpg'),quality:94})
+const assert=require('node:assert/strict')
+const until=t=>p.waitForFunction(t=>testFlight().battle.time>t,t,{timeout:40000})
+const read=()=>p.evaluate(()=>{const b=testFlight().battle;return [b.time,b.calls,b.task,b.breaks,b.kills,b.pairs,b.hunter?.id]})
+await p.mouse.move(640,350);await key('4');await until(.52);await key('1');await until(1.45);console.log(await read());await shot('launch')
+await p.keyboard.down('u');await until(2.4);await shot('ally');await p.keyboard.up('u');await until(3.3);console.log(await read());await shot('peel');assert.equal((await read())[3],1)
+await key('n');await until(9.25);console.log(await read());await key('1');await key('c');await until(10.2);await shot('cover')
+await p.keyboard.down('u');await until(13.68);await shot('chase');await p.keyboard.up('u');await until(15.2);console.log(await read());await shot('done')
+assert.ok((await read())[3]>0);assert.deepEqual(errors,[])
+}finally{await b.close()}
+})()
